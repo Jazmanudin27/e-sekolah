@@ -34,6 +34,13 @@ import BirthdayModal from './components/BirthdayModal';
 import SplashScreen from './components/SplashScreen';
 import api from './api/client';
 
+const VALID_MOBILE_TABS = [
+  'beranda', 'siswa', 'guru', 'mapel', 'absensiSiswa', 'absensiMapel',
+  'jadwal', 'riwayat', 'izin', 'profil', 'rekapSiswa', 'rekapMapel',
+  'rekapGuru', 'kalender', 'perpustakaan', 'sapras', 'tagihanSiswa',
+  'pelanggaran', 'ppdb', 'penilaianInput', 'penilaian', 'penilaianLaporan'
+];
+
 const getInitialTab = () => {
   try {
     const host = window.location.hostname.toLowerCase();
@@ -93,6 +100,15 @@ export default function App() {
   }, [activeTab]);
 
   useEffect(() => {
+    if (!currentUser) return;
+    const isAdminAccount = currentUser?.type === 'Admin' && !currentUser?.kode_guru;
+    if (!isAdminAccount && !VALID_MOBILE_TABS.includes(activeTab)) {
+      const isKelasAccount = currentUser?.type === 'Kelas' || currentUser?.role === 'Kelas';
+      setActiveTab(isKelasAccount ? 'absensiSiswa' : 'beranda');
+    }
+  }, [currentUser, activeTab]);
+
+  useEffect(() => {
     const token = localStorage.getItem('esekolah_token');
     if (token) {
       fetchProfile();
@@ -124,10 +140,14 @@ export default function App() {
         setCurrentUser(res.data.data);
       } else {
         localStorage.removeItem('esekolah_token');
+        localStorage.removeItem('esekolah_user');
+        localStorage.removeItem('esekolah_active_tab');
         setCurrentUser(null);
       }
     } catch (err) {
       localStorage.removeItem('esekolah_token');
+      localStorage.removeItem('esekolah_user');
+      localStorage.removeItem('esekolah_active_tab');
       setCurrentUser(null);
     } finally {
       setLoading(false);
@@ -152,12 +172,15 @@ export default function App() {
     setCurrentUser(user);
     const hash = window.location.hash ? window.location.hash.replace('#', '') : '';
     const stored = localStorage.getItem('esekolah_active_tab');
-    if (!hash && !stored) {
-      const isAdminAccount = user?.type === 'Admin' && !user?.kode_guru;
-      const isKelasAccount = user?.type === 'Kelas' || user?.role === 'Kelas';
-      setActiveTab(isAdminAccount ? 'dashboard' : isKelasAccount ? 'absensiSiswa' : 'beranda');
+    const isAdminAccount = user?.type === 'Admin' && !user?.kode_guru;
+    const isKelasAccount = user?.type === 'Kelas' || user?.role === 'Kelas';
+    const defaultTab = isAdminAccount ? 'dashboard' : isKelasAccount ? 'absensiSiswa' : 'beranda';
+    const candidate = hash || stored;
+
+    if (isAdminAccount) {
+      setActiveTab(candidate || defaultTab);
     } else {
-      setActiveTab(hash || stored);
+      setActiveTab(VALID_MOBILE_TABS.includes(candidate) ? candidate : defaultTab);
     }
     Swal.fire({
       title: 'Login Berhasil!',
@@ -425,7 +448,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="main-content-area">
-        {activeTab === 'beranda' && (
+        {(activeTab === 'beranda' || !VALID_MOBILE_TABS.includes(activeTab)) && (
           <BerandaView
             user={currentUser}
             onLogout={handleLogout}
