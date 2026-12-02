@@ -189,6 +189,7 @@ export default function App() {
     }).then((result) => {
       if (result.isConfirmed) {
         localStorage.removeItem('esekolah_token');
+        localStorage.removeItem('esekolah_user');
         localStorage.removeItem('esekolah_active_tab');
         localStorage.removeItem('admin_active_tab');
         window.location.hash = '';

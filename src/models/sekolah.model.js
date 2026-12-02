@@ -31,13 +31,19 @@ class SekolahModel {
   static async get(kode_member) {
     if (!columnsEnsured) await this.ensureColumns();
     try {
+      const km = (kode_member && !['null', 'undefined'].includes(String(kode_member).trim().toLowerCase()))
+        ? String(kode_member).trim()
+        : null;
+
       let sql = 'SELECT * FROM member';
       const params = [];
-      if (kode_member) {
-        sql += ' WHERE kode_member = ?';
-        params.push(kode_member);
+      if (km) {
+        sql += ' WHERE TRIM(LOWER(kode_member)) = TRIM(LOWER(?)) LIMIT 1';
+        params.push(km);
+      } else {
+        // Deprioritize demo tenant so legacy accounts with NULL kode_member resolve to primary school.
+        sql += " ORDER BY CASE WHEN UPPER(TRIM(kode_member)) = 'MAN2TSM' THEN 1 ELSE 0 END, kode_member ASC LIMIT 1";
       }
-      sql += ' ORDER BY kode_member ASC LIMIT 1';
 
       const rows = await query(sql, params);
       if (rows && rows.length > 0) {

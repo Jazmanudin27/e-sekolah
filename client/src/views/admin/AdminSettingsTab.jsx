@@ -76,12 +76,7 @@ export default function AdminSettingsTab() {
   const fetchSekolahSettings = async () => {
     setLoading(true);
     try {
-      const userStr = localStorage.getItem('esekolah_user');
-      let km = null;
-      if (userStr) {
-        try { km = JSON.parse(userStr)?.kode_member; } catch (e) {}
-      }
-      const response = await api.get('/sekolah', { params: { kode_member: km } });
+      const response = await api.get('/sekolah');
       if (response.data && response.data.success && response.data.data) {
         const d = response.data.data;
         setSettings({
