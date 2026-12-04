@@ -200,7 +200,7 @@ export default function BerandaView({ user, onLogout, onOpenPresensiModal, onSwi
 
         {/* PENGUMUMAN SLIDER BANNER (PALING BAWAH) */}
         <div style={{ padding: '0 16px', marginTop: 8, marginBottom: 20 }}>
-          <PengumumanSlider />
+          <PengumumanSlider user={user} />
         </div>
       </div>
     );
@@ -289,7 +289,7 @@ export default function BerandaView({ user, onLogout, onOpenPresensiModal, onSwi
 
         {/* PENGUMUMAN SLIDER BANNER (PALING BAWAH) */}
         <div style={{ padding: '0 16px', marginTop: 8, marginBottom: 20 }}>
-          <PengumumanSlider />
+          <PengumumanSlider user={user} />
         </div>
       </div>
     );
@@ -533,7 +533,7 @@ export default function BerandaView({ user, onLogout, onOpenPresensiModal, onSwi
 
       {/* PENGUMUMAN SLIDER BANNER (PALING BAWAH) */}
       <div style={{ padding: '0 16px', marginTop: 8, marginBottom: 20 }}>
-        <PengumumanSlider />
+        <PengumumanSlider user={user} />
       </div>
 
       {/* DETAIL MODAL UNTUK CARD HADIR, SAKIT, IZIN, CUTI */}

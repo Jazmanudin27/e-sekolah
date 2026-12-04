@@ -26,28 +26,45 @@ class PengumumanModel {
     } catch (e) {}
   }
 
-  static async getAllActive(kode_member = null) {
-    await this.ensureTable();
-    let sql = 'SELECT * FROM pengumuman WHERE is_active = 1';
-    const params = [];
-    if (kode_member) {
-      sql += ' AND kode_member = ?';
-      params.push(kode_member);
+  static cleanKodeMember(val) {
+    if (val === undefined || val === null) return null;
+    const trimmed = String(val).trim();
+    if (!trimmed || ['null', 'undefined'].includes(trimmed.toLowerCase())) return null;
+    return trimmed;
+  }
+
+  static buildTenantCondition(kode_member, includeNullLegacy, prefix) {
+    const km = this.cleanKodeMember(kode_member);
+    if (km && includeNullLegacy) {
+      return {
+        clause: ` ${prefix} (TRIM(LOWER(kode_member)) = TRIM(LOWER(?)) OR kode_member IS NULL OR kode_member = '')`,
+        params: [km]
+      };
     }
-    sql += ' ORDER BY created_at DESC LIMIT 20';
+    if (km) {
+      return {
+        clause: ` ${prefix} TRIM(LOWER(kode_member)) = TRIM(LOWER(?))`,
+        params: [km]
+      };
+    }
+    return {
+      clause: ` ${prefix} (kode_member IS NULL OR kode_member = '')`,
+      params: []
+    };
+  }
+
+  static async getAllActive(kode_member = null, includeNullLegacy = false) {
+    await this.ensureTable();
+    const { clause, params } = this.buildTenantCondition(kode_member, includeNullLegacy, 'AND');
+    const sql = `SELECT * FROM pengumuman WHERE is_active = 1${clause} ORDER BY created_at DESC LIMIT 20`;
     const rows = await query(sql, params);
     return rows || [];
   }
 
-  static async getAllAdmin(kode_member = null) {
+  static async getAllAdmin(kode_member = null, includeNullLegacy = false) {
     await this.ensureTable();
-    let sql = 'SELECT * FROM pengumuman';
-    const params = [];
-    if (kode_member) {
-      sql += ' WHERE kode_member = ?';
-      params.push(kode_member);
-    }
-    sql += ' ORDER BY created_at DESC';
+    const { clause, params } = this.buildTenantCondition(kode_member, includeNullLegacy, 'WHERE');
+    const sql = `SELECT * FROM pengumuman${clause} ORDER BY created_at DESC`;
     const rows = await query(sql, params);
     return rows || [];
   }

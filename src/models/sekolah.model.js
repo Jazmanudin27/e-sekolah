@@ -42,7 +42,7 @@ class SekolahModel {
         params.push(km);
       } else {
         // Deprioritize demo tenant so legacy accounts with NULL kode_member resolve to primary school.
-        sql += " ORDER BY CASE WHEN UPPER(TRIM(kode_member)) = 'MAN2TSM' THEN 1 ELSE 0 END, kode_member ASC LIMIT 1";
+        sql += " ORDER BY CASE WHEN UPPER(TRIM(kode_member)) IN ('MAN2TSM', 'SMAABC') THEN 1 ELSE 0 END, kode_member ASC LIMIT 1";
       }
 
       const rows = await query(sql, params);

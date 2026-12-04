@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const pengumumanController = require('../controllers/pengumuman.controller');
-const { verifyToken } = require('../middleware/auth.middleware');
+const { verifyToken, optionalAuthenticateToken } = require('../middleware/auth.middleware');
 
 const uploadBanner = require('../middleware/upload.middleware');
 
 // Public/App user route
-router.get('/', pengumumanController.getActiveAnnouncements);
+router.get('/', optionalAuthenticateToken, pengumumanController.getActiveAnnouncements);
 
 // Admin routes
 router.get('/admin', verifyToken, pengumumanController.getAdminAnnouncements);

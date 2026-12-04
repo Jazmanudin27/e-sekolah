@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Bell, ChevronLeft, ChevronRight, Calendar, User, Info, AlertCircle, Sparkles, X, Megaphone } from 'lucide-react';
 import api from '../api/client';
 
-export default function PengumumanSlider() {
+export default function PengumumanSlider({ user }) {
   const [announcements, setAnnouncements] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -11,12 +11,14 @@ export default function PengumumanSlider() {
   const timerRef = useRef(null);
 
   useEffect(() => {
+    setCurrentIndex(0);
     fetchAnnouncements();
-  }, []);
+  }, [user?.kode_member]);
 
   const fetchAnnouncements = async () => {
     try {
-      const res = await api.get('/pengumuman');
+      const km = user?.kode_member;
+      const res = await api.get('/pengumuman', km ? { params: { kode_member: km } } : {});
       if (res.data.success && Array.isArray(res.data.data)) {
         setAnnouncements(res.data.data);
       } else {
